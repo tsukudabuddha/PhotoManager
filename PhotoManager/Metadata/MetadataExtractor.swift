@@ -25,7 +25,8 @@ class MetadataExtractor {
   func extractMetadata() throws -> PhotoMetadata {
     let date = try getPhotoDate()
     let exifData = getEXIFData()
-    return PhotoMetadata(date: date, exifData: exifData)
+    let tiffData = getTIFFData()
+    return PhotoMetadata(date: date, exifData: exifData, tiffData: tiffData)
   }
   
   // MARK: EXIF Data
@@ -36,7 +37,14 @@ class MetadataExtractor {
     return EXIFData(from: exifDict)
   }
   
-  // MARK: Camera and Lens data
+  // MARK: TIFF Data
+  private func getTIFFData() -> TIFFData? {
+    guard let imageProperties = imageProperties else { return nil }
+    
+    let tiffDict = imageProperties[kCGImagePropertyTIFFDictionary as String] as? [String: Any]
+    return TIFFData(from: tiffDict)
+  }
+  
   // MARK: Date
   enum PhotoDateError: Error {
     case exifDateParsingFailed(String)

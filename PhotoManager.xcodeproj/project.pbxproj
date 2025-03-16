@@ -28,6 +28,7 @@
 		4942B73E2D8664B20062A1EC /* ReviewImageData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4942B73D2D8664AF0062A1EC /* ReviewImageData.swift */; };
 		4942B7432D86663F0062A1EC /* MetadataExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4942B7422D86663A0062A1EC /* MetadataExtractor.swift */; };
 		4942B7452D8670800062A1EC /* PhotoMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4942B7442D86707B0062A1EC /* PhotoMetadata.swift */; };
+		4942B7472D8678020062A1EC /* TIFFData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4942B7462D8677FF0062A1EC /* TIFFData.swift */; };
 		496E013029691C7C00543A18 /* KeyEventHandling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 496E012F29691C7C00543A18 /* KeyEventHandling.swift */; };
 		49A544422838308400FC860E /* ImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49A544412838308400FC860E /* ImportView.swift */; };
 		49A544442838313100FC860E /* ImportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49A544432838313100FC860E /* ImportViewModel.swift */; };
@@ -82,6 +83,7 @@
 		4942B73D2D8664AF0062A1EC /* ReviewImageData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewImageData.swift; sourceTree = "<group>"; };
 		4942B7422D86663A0062A1EC /* MetadataExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataExtractor.swift; sourceTree = "<group>"; };
 		4942B7442D86707B0062A1EC /* PhotoMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoMetadata.swift; sourceTree = "<group>"; };
+		4942B7462D8677FF0062A1EC /* TIFFData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TIFFData.swift; sourceTree = "<group>"; };
 		496E012F29691C7C00543A18 /* KeyEventHandling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyEventHandling.swift; sourceTree = "<group>"; };
 		49A544412838308400FC860E /* ImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportView.swift; sourceTree = "<group>"; };
 		49A544432838313100FC860E /* ImportViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportViewModel.swift; sourceTree = "<group>"; };
@@ -232,6 +234,7 @@
 		4942B7402D86659B0062A1EC /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				4942B7462D8677FF0062A1EC /* TIFFData.swift */,
 				4942B7442D86707B0062A1EC /* PhotoMetadata.swift */,
 				4942B73A2D8563BE0062A1EC /* EXIFData.swift */,
 			);
@@ -433,6 +436,7 @@
 				49A544422838308400FC860E /* ImportView.swift in Sources */,
 				49A5444B2839DABB00FC860E /* URL+isDirectory.swift in Sources */,
 				49B86EAF299E780400CD531A /* DirectoryType.swift in Sources */,
+				4942B7472D8678020062A1EC /* TIFFData.swift in Sources */,
 				491E48442837337D006E1666 /* PhotoReviewHome.swift in Sources */,
 				492B5C26296BD42500E56553 /* DateUtility.swift in Sources */,
 				491E481228372C20006E1666 /* PhotoManagerApp.swift in Sources */,

@@ -25,7 +25,7 @@ class ReviewImageData: Identifiable {
   
   let metadata: PhotoMetadata
   var hasUsefulMetadata: Bool {
-    return metadata.exifData != nil
+    return metadata.exifData != nil || metadata.tiffData != nil
   }
   
   enum Error: Swift.Error {

@@ -9,6 +9,15 @@ import Foundation
 struct PhotoMetadata {
   let date: Date
   let exifData: EXIFData?
+  let tiffData: TIFFData?
+  
+  init(date: Date, exifData: EXIFData?, tiffData: TIFFData?) {
+    self.date = date
+    self.exifData = exifData
+    self.tiffData = tiffData
+  }
+  
+  // Computed
   var shutterSpeed: Double? {
     exifData?.shutterSpeed
   }
@@ -21,13 +30,27 @@ struct PhotoMetadata {
   var focalLength: Double? {
     exifData?.focalLength
   }
-  
-  init(date: Date, exifData: EXIFData?) {
-    self.date = date
-    self.exifData = exifData
+  var cameraMake: String? {
+    tiffData?.cameraMake
+  }
+  var cameraModel: String? {
+    tiffData?.cameraModel
+  }
+  var lensModel: String? {
+    tiffData?.lensModel
   }
   
   // Display Representations
+  var makeAndModelString: String? {
+    guard cameraMake != nil || cameraModel != nil else { return nil }
+    
+    if let make = cameraMake, let model = cameraModel {
+      return make + " " + model
+    } else {
+      return cameraMake ?? cameraModel
+    }
+  }
+  
   var shutterSpeedString: String? {
     guard let speed = shutterSpeed else { return nil }
     

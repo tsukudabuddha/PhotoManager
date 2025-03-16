@@ -17,11 +17,16 @@ struct SidePropertiesView: View {
     VStack {
       if imageData.hasUsefulMetadata {
         VStack(alignment: .leading) {
+          if let makeAndModelString = imageData.metadata.makeAndModelString {
+            Text(makeAndModelString)
+          }
+          if let lensModel = imageData.metadata.lensModel {
+            Text(lensModel)
+          } else if let focalLength = imageData.metadata.focalLengthString {
+            Text(focalLength)
+          }
           if let iso = imageData.metadata.isoString {
             Text(iso)
-          }
-          if let focalLength = imageData.metadata.focalLengthString {
-            Text(focalLength)
           }
           if let aperture = imageData.metadata.apertureString {
             Text(aperture)

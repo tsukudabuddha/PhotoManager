@@ -33,57 +33,6 @@ class ImageManager: ObservableObject {
     imagesForReview = try imagesForReview(from: sourceImageUrls)
   }
   
-  private func imagesForReview(from sourceImageUrls: [URL]) throws -> [ReviewImageData] {
-    // Group urls by name (to group raw + jpeg images)
-    let rawImageUrls = sourceImageUrls.filter { FileType.isValidImageFile(url: $0, fileType: .raw) }
-    let jpgImageUrls = sourceImageUrls.filter { FileType.isValidImageFile(url: $0, fileType: .jpg) }
-    
-    let allFileNamesWithPossibleDuplicates = sourceImageUrls.map { $0.lastPathComponent.dropLast(4)} // TODO: Make sure everything has file extension of length 3 or else this will cause issues
-    let allFileNames = Set(allFileNamesWithPossibleDuplicates.map { String($0) })
-    
-    imagesForReview = []
-    for fileName in allFileNames {
-      let jpgUrl = jpgImageUrls.first { $0.lastPathComponent.dropLast(4) == fileName }
-      let rawUrl = rawImageUrls.first { $0.lastPathComponent.dropLast(4) == fileName }
-      guard jpgUrl != nil || rawUrl != nil else {
-        throw ImageLoadingError.noValidUrl
-      }
-      
-      let metadata = try MetadataExtractor(url: jpgUrl ?? rawUrl!).extractMetadata()
-      guard let imageData = try? ReviewImageData(rawURL: rawUrl, jpgURL: jpgUrl, metadata: metadata) else {
-        // TODO: Throw an error or log or something
-        continue
-      }
-      imagesForReview.append(imageData)
-    }
-    
-    return imagesForReview
-  }
-  
-  private func getAllFileURLs(fromDirectory directoryURL: URL) throws -> [URL] {
-      let fileManager = FileManager.default
-      var fileURLs = [URL]()
-      
-      // Verify the directory exists and is accessible
-      guard let enumerator = fileManager.enumerator(
-          at: directoryURL,
-          includingPropertiesForKeys: [.isDirectoryKey],
-          options: [.skipsHiddenFiles]
-      ) else {
-          throw ImageLoadingError.directoryNotAccessible(directoryURL)
-      }
-      
-      // Enumerate all files
-      for case let fileURL as URL in enumerator {
-          // Use your extension to check if it's a directory
-          if !fileURL.isDirectory {
-              fileURLs.append(fileURL)
-          }
-      }
-      
-      return fileURLs
-  }
-  
   func saveImage(from sourceImageUrl: URL, to photoLibraryUrl: URL, fileType: FileType, move: Bool, progressUpdateMethod: ((Int) -> Void)? = nil, completion: (() -> Void)? = nil) throws {
     let fileName = sourceImageUrl.lastPathComponent
     let metadataExtractor = MetadataExtractor(url: sourceImageUrl)
@@ -147,6 +96,57 @@ class ImageManager: ObservableObject {
   
   
   // MARK: Helpers
+  private func imagesForReview(from sourceImageUrls: [URL]) throws -> [ReviewImageData] {
+    // Group urls by name (to group raw + jpeg images)
+    let rawImageUrls = sourceImageUrls.filter { FileType.isValidImageFile(url: $0, fileType: .raw) }
+    let jpgImageUrls = sourceImageUrls.filter { FileType.isValidImageFile(url: $0, fileType: .jpg) }
+    
+    let allFileNamesWithPossibleDuplicates = sourceImageUrls.map { $0.lastPathComponent.dropLast(4)} // TODO: Make sure everything has file extension of length 3 or else this will cause issues
+    let allFileNames = Set(allFileNamesWithPossibleDuplicates.map { String($0) })
+    
+    imagesForReview = []
+    for fileName in allFileNames {
+      let jpgUrl = jpgImageUrls.first { $0.lastPathComponent.dropLast(4) == fileName }
+      let rawUrl = rawImageUrls.first { $0.lastPathComponent.dropLast(4) == fileName }
+      guard jpgUrl != nil || rawUrl != nil else {
+        throw ImageLoadingError.noValidUrl
+      }
+      
+      let metadata = try MetadataExtractor(url: jpgUrl ?? rawUrl!).extractMetadata()
+      guard let imageData = try? ReviewImageData(rawURL: rawUrl, jpgURL: jpgUrl, metadata: metadata) else {
+        // TODO: Throw an error or log or something
+        continue
+      }
+      imagesForReview.append(imageData)
+    }
+    
+    return imagesForReview
+  }
+  
+  // MARK: File + Directory Helpers
+  private func getAllFileURLs(fromDirectory directoryURL: URL) throws -> [URL] {
+      let fileManager = FileManager.default
+      var fileURLs = [URL]()
+      
+      // Verify the directory exists and is accessible
+      guard let enumerator = fileManager.enumerator(
+          at: directoryURL,
+          includingPropertiesForKeys: [.isDirectoryKey],
+          options: [.skipsHiddenFiles]
+      ) else {
+          throw ImageLoadingError.directoryNotAccessible(directoryURL)
+      }
+      
+      // Enumerate all files
+      for case let fileURL as URL in enumerator {
+          // Use your extension to check if it's a directory
+          if !fileURL.isDirectory {
+              fileURLs.append(fileURL)
+          }
+      }
+      
+      return fileURLs
+  }
   
   private func findSubfiles(for directory: URL) -> [URL] {
     guard let subfileURLs = try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.creationDateKey], options: .skipsHiddenFiles) else {
@@ -181,6 +181,7 @@ class ImageManager: ObservableObject {
     return pathComponents
   }
   
+  // MARK: Downsample
   private func downSampleImage(path: String, to pointSize: CGSize, scale: CGFloat) -> NSImage? {
     let imageURL = NSURL(fileURLWithPath: path)
     
