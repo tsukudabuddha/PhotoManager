@@ -112,7 +112,8 @@ class ImportViewModel: ObservableObject {
       return
     }
     DispatchQueue.global(qos: .background).async {
-      self.imageManager.saveImages(
+      // TODO: Handle errors
+      try? self.imageManager.saveImages(
         from: from,
         to: destinationDirectory,
         fileType: fileType,

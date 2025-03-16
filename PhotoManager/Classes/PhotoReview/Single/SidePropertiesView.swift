@@ -15,18 +15,18 @@ struct SidePropertiesView: View {
   
   var body: some View {
     VStack {
-      if let exifData = imageData.exifData {
+      if imageData.hasUsefulMetadata {
         VStack(alignment: .leading) {
-          if let iso = exifData.isoString {
+          if let iso = imageData.metadata.isoString {
             Text(iso)
           }
-          if let focalLength = exifData.focalLengthString {
+          if let focalLength = imageData.metadata.focalLengthString {
             Text(focalLength)
           }
-          if let aperture = exifData.apertureString {
+          if let aperture = imageData.metadata.apertureString {
             Text(aperture)
           }
-          if let shutterSpeed = exifData.shutterSpeedString {
+          if let shutterSpeed = imageData.metadata.shutterSpeedString {
             Text(shutterSpeed)
           }
         }.foregroundStyle(.gray)

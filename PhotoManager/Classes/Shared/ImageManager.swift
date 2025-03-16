@@ -19,29 +19,21 @@ class ImageManager: ObservableObject {
   var sourceImageUrls = [URL]()
   var destinationImagePaths = [String]()
   
+  enum ImageLoadingError: Error {
+    case directoryNotAccessible(URL)
+    case noValidUrl
+    case unableToLoadDate
+  }
+  
   // TODO: Create a func loadImages(for: ImageLoadType) e.g. .review, .view, etc.
-  func loadImagesForReview(from url: URL) {
-    guard let directoryUrls = try? fileManager.contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) else {
-      return
-    } // TODO: Show an error
+  func loadImagesForReview(from url: URL) throws {
+    let allFileUrls = try getAllFileURLs(fromDirectory: url)
+    let sourceImageUrls = allFileUrls.filter { FileType.isValidImageFile(url: $0, fileType: .all) }
     
-    var subDirectories = [URL]()
-    for url in directoryUrls {
-      if url.isDirectory {
-        subDirectories.append(contentsOf: findAllSubDirectories(url: url))
-      } else {
-        subDirectories.append(url)
-      }
-    }
-    
-    var sourceImageUrls = [URL]()
-    subDirectories.forEach { directory in
-      if directory.isFileURL {
-        sourceImageUrls.append(directory)
-      }
-      
-    }
-    sourceImageUrls = sourceImageUrls.filter { FileType.isValidImageFile(url: $0, fileType: .all) }
+    imagesForReview = try imagesForReview(from: sourceImageUrls)
+  }
+  
+  private func imagesForReview(from sourceImageUrls: [URL]) throws -> [ReviewImageData] {
     // Group urls by name (to group raw + jpeg images)
     let rawImageUrls = sourceImageUrls.filter { FileType.isValidImageFile(url: $0, fileType: .raw) }
     let jpgImageUrls = sourceImageUrls.filter { FileType.isValidImageFile(url: $0, fileType: .jpg) }
@@ -53,32 +45,51 @@ class ImageManager: ObservableObject {
     for fileName in allFileNames {
       let jpgUrl = jpgImageUrls.first { $0.lastPathComponent.dropLast(4) == fileName }
       let rawUrl = rawImageUrls.first { $0.lastPathComponent.dropLast(4) == fileName }
-      let exifData = fetchEXIFData(from: jpgUrl)
-      
-      var date: Date
-      if let jpgUrl = jpgUrl, let jpgDate = getDate(for: jpgUrl) {
-        date = jpgDate
-      } else if let rawUrl = rawUrl, let rawDate = getDate(for: rawUrl) {
-        date = rawDate
-      } else {
-        return // TODO: Show error creating date
+      guard jpgUrl != nil || rawUrl != nil else {
+        throw ImageLoadingError.noValidUrl
       }
-      guard let imageData = ReviewImageData(rawURL: rawUrl, jpgURL: jpgUrl, date: date, exifData: exifData) else {
-        return
-        // TODO: Show an error
+      
+      let metadata = try MetadataExtractor(url: jpgUrl ?? rawUrl!).extractMetadata()
+      guard let imageData = try? ReviewImageData(rawURL: rawUrl, jpgURL: jpgUrl, metadata: metadata) else {
+        // TODO: Throw an error or log or something
+        continue
       }
       imagesForReview.append(imageData)
     }
+    
+    return imagesForReview
   }
   
-  func saveImage(from sourceImageUrl: URL, to photoLibraryUrl: URL, fileType: FileType, move: Bool, progressUpdateMethod: ((Int) -> Void)? = nil, completion: (() -> Void)? = nil) {
+  private func getAllFileURLs(fromDirectory directoryURL: URL) throws -> [URL] {
+      let fileManager = FileManager.default
+      var fileURLs = [URL]()
+      
+      // Verify the directory exists and is accessible
+      guard let enumerator = fileManager.enumerator(
+          at: directoryURL,
+          includingPropertiesForKeys: [.isDirectoryKey],
+          options: [.skipsHiddenFiles]
+      ) else {
+          throw ImageLoadingError.directoryNotAccessible(directoryURL)
+      }
+      
+      // Enumerate all files
+      for case let fileURL as URL in enumerator {
+          // Use your extension to check if it's a directory
+          if !fileURL.isDirectory {
+              fileURLs.append(fileURL)
+          }
+      }
+      
+      return fileURLs
+  }
+  
+  func saveImage(from sourceImageUrl: URL, to photoLibraryUrl: URL, fileType: FileType, move: Bool, progressUpdateMethod: ((Int) -> Void)? = nil, completion: (() -> Void)? = nil) throws {
     let fileName = sourceImageUrl.lastPathComponent
+    let metadataExtractor = MetadataExtractor(url: sourceImageUrl)
     
-    guard let date = getDate(for: sourceImageUrl)
-    else {
-      // TODO: No images will be copied, show an error
-      return
-    }
+    let date = try metadataExtractor.getPhotoDate()
+
     // Add directory path components. E.g. /Photos -> /Photos/20XX/May
     var toURL = photoLibraryUrl
     if fileType == .video {
@@ -104,7 +115,7 @@ class ImageManager: ObservableObject {
     }
   }
   
-  func saveImages(from sourceUrl: URL, to photoLibraryUrl: URL, fileType: FileType, move: Bool, progressUpdateMethod: @escaping (Int) -> Void, completion: (() -> Void)? = nil) {
+  func saveImages(from sourceUrl: URL, to photoLibraryUrl: URL, fileType: FileType, move: Bool, progressUpdateMethod: @escaping (Int) -> Void, completion: (() -> Void)? = nil) throws {
     guard let directoryUrls = try? fileManager.contentsOfDirectory(at: sourceUrl, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) else {
       return
     } // TODO: Show an error
@@ -128,7 +139,7 @@ class ImageManager: ObservableObject {
     
     for sourceImageURL in sourceImageUrls {
       progressUpdateMethod(sourceImageURL == sourceImageUrls.last ? 0 : 1) // Only add one if not on the last one
-      saveImage(from: sourceImageURL, to: photoLibraryUrl, fileType: fileType, move: move)
+      try saveImage(from: sourceImageURL, to: photoLibraryUrl, fileType: fileType, move: move)
     }
     self.sourceImageUrls = sourceImageUrls
     completion?()
@@ -168,17 +179,6 @@ class ImageManager: ObservableObject {
     dateFormatter.dateFormat = "MMM"
     pathComponents.append(dateFormatter.string(from: date))
     return pathComponents
-  }
-  
-  func getDate(for sourceImageUrl: URL) -> Date? {
-    guard let attr = try? fileManager.attributesOfItem(atPath: sourceImageUrl.path),
-          let creationDate = (attr[.creationDate] as? NSDate) as Date?
-    else {
-      // TODO: Log or display metadata error
-      return nil
-    }
-    
-    return creationDate
   }
   
   private func downSampleImage(path: String, to pointSize: CGSize, scale: CGFloat) -> NSImage? {

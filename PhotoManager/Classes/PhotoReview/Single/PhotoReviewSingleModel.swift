@@ -83,12 +83,14 @@ class PhotoReviewSingleModel: ObservableObject {
     for image in images {
       progress += 1
       if image.keepRAW, let rawURL = image.rawURL {
-        imageManager.saveImage(from: rawURL, to: destinationDirectory, fileType: .raw, move: move) { num in
+        // TODO: Handle errors
+        try? imageManager.saveImage(from: rawURL, to: destinationDirectory, fileType: .raw, move: move) { num in
           print(num) // TODO: What it do?
         }
       }
       if image.keepJPG, let jpgURL = image.jpgURL {
-        imageManager.saveImage(from: jpgURL, to: destinationDirectory, fileType: .jpg, move: move) { num in
+        // TODO: Handle errors
+        try? imageManager.saveImage(from: jpgURL, to: destinationDirectory, fileType: .jpg, move: move) { num in
           print(num) // TODO: What it do?
         }
       }

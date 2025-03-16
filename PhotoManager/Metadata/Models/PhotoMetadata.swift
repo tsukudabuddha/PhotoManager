@@ -1,35 +1,30 @@
 //
-//  EXIFData.swift
+//  PhotoMetadata.swift
 //  PhotoManager
 //
 //  Created by Andrew Tsukuda on 3/15/25.
 //
-
 import Foundation
-import ImageIO
 
-// TODO: Create a Models folder and move this there along with ImageData. Also move date logic somewhere over there or something
-
-struct EXIFData {
-  let shutterSpeed: Double?
-  let iso: Int?
-  let aperture: Double?
-  let focalLength: Double?
+struct PhotoMetadata {
+  let date: Date
+  let exifData: EXIFData?
+  var shutterSpeed: Double? {
+    exifData?.shutterSpeed
+  }
+  var iso: Int? {
+    exifData?.iso
+  }
+  var aperture: Double? {
+    exifData?.aperture
+  }
+  var focalLength: Double? {
+    exifData?.focalLength
+  }
   
-  init?(from dict: EXIFDictionary?) {
-    guard let dict = dict else { return nil }
-    
-    shutterSpeed = dict[kCGImagePropertyExifExposureTime as String] as? Double
-    iso = (dict[kCGImagePropertyExifISOSpeedRatings as String] as? [Int])?.first
-    aperture = dict[kCGImagePropertyExifFNumber as String] as? Double
-    focalLength = dict[kCGImagePropertyExifFocalLength as String] as? Double
-    
-    if shutterSpeed == nil &&
-        iso == nil &&
-        aperture == nil &&
-        focalLength == nil {
-      return nil
-    }
+  init(date: Date, exifData: EXIFData?) {
+    self.date = date
+    self.exifData = exifData
   }
   
   // Display Representations

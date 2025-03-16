@@ -14,7 +14,7 @@ struct BottomPropertiesView: View {
   
   // TODO: Create a model
   var dateString: String {
-    return DateFormatter.localizedString(from: imageData.date, dateStyle: .medium, timeStyle: .short)
+    return DateFormatter.localizedString(from: imageData.metadata.date, dateStyle: .medium, timeStyle: .short)
   }
   
   var body: some View {

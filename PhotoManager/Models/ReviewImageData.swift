@@ -1,27 +1,11 @@
 //
-//  ImageData.swift
+//  ReviewImageData.swift
 //  PhotoManager
 //
-//  Created by Andrew Tsukuda on 5/19/22.
+//  Created by Andrew Tsukuda on 3/15/25.
 //
-
+import AppKit
 import Foundation
-import SwiftUI
-
-class ImageData: Identifiable {
-  let id: UUID
-  var image: NSImage? {
-    return NSImage(byReferencingFile: path)
-  }
-  let path: String
-  let date: Date
-  
-  init(path: String, id: UUID = UUID(), date: Date) {
-    self.id = id
-    self.path = path
-    self.date = date
-  }
-}
 
 class ReviewImageData: Identifiable {
   let rawURL: URL?
@@ -38,23 +22,28 @@ class ReviewImageData: Identifiable {
   }
   var keepJPG: Bool
   var keepRAW: Bool
-  let date: Date
-  let exifData: EXIFData?
   
-  init?(rawURL: URL?,
+  let metadata: PhotoMetadata
+  var hasUsefulMetadata: Bool {
+    return metadata.exifData != nil
+  }
+  
+  enum Error: Swift.Error {
+    case noImageURLProvided
+  }
+  
+  init(rawURL: URL?,
         jpgURL: URL?,
         keepJPG: Bool = false,
         keepRAW: Bool = false,
-        date: Date,
-        exifData: EXIFData?) {
+        metadata: PhotoMetadata) throws {
     if jpgURL == nil && rawURL == nil {
-      return nil
+      throw Error.noImageURLProvided
     }
     self.rawURL = rawURL
     self.jpgURL = jpgURL
     self.keepJPG = keepJPG
     self.keepRAW = keepRAW
-    self.date = date
-    self.exifData = exifData
+    self.metadata = metadata
   }
 }

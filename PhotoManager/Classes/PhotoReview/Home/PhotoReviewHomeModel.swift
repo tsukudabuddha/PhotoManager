@@ -21,8 +21,9 @@ class PhotoReviewHomeModel: ObservableObject {
     didSet {
       if let directory = sourceDirectory {
 //        imageManager.loadImages(from: directory, fileType: .jpg)
-        imageManager.loadImagesForReview(from: directory)
-        images = imageManager.imagesForReview.sorted(by: { $0.date < $1.date })
+        // TODO: Handle errors in the UI
+        try? imageManager.loadImagesForReview(from: directory)
+        images = imageManager.imagesForReview.sorted(by: { $0.metadata.date < $1.metadata.date })
       }
     }
   }
