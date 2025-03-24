@@ -22,7 +22,7 @@ struct PhotoReviewHome: View {
     VStack(alignment: .center) {
       Spacer()
       if showImageViewer, model.images.count > 0, let destination = model.destinationDirectory, model.sourceDirectory != nil {
-        PhotoReviewSingle(images: model.images, destinationDirectory: destination, handleBackPress: {
+        ReviewImagesSinglePhotoView(images: model.images, destinationDirectory: destination, handleBackPress: {
           self.showImageViewer = false
         })
       } else {

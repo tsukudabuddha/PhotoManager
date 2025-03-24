@@ -16,7 +16,7 @@
 		491E4846283737EF006E1666 /* ImageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 491E4845283737EF006E1666 /* ImageManager.swift */; };
 		491E484828373A42006E1666 /* ImageData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 491E484728373A42006E1666 /* ImageData.swift */; };
 		491E484B283740BC006E1666 /* Publisher+didSet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 491E484A283740BC006E1666 /* Publisher+didSet.swift */; };
-		491E484D28374E51006E1666 /* PhotoReviewSingle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 491E484C28374E51006E1666 /* PhotoReviewSingle.swift */; };
+		491E484D28374E51006E1666 /* ReviewImagesSinglePhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 491E484C28374E51006E1666 /* ReviewImagesSinglePhotoView.swift */; };
 		491E485328375176006E1666 /* PhotoReviewHomeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 491E485228375176006E1666 /* PhotoReviewHomeModel.swift */; };
 		492B5C26296BD42500E56553 /* DateUtility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492B5C25296BD42500E56553 /* DateUtility.swift */; };
 		492B5C28296BD99A00E56553 /* SidePropertiesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492B5C27296BD99A00E56553 /* SidePropertiesView.swift */; };
@@ -71,7 +71,7 @@
 		491E4845283737EF006E1666 /* ImageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageManager.swift; sourceTree = "<group>"; };
 		491E484728373A42006E1666 /* ImageData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageData.swift; sourceTree = "<group>"; };
 		491E484A283740BC006E1666 /* Publisher+didSet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Publisher+didSet.swift"; sourceTree = "<group>"; };
-		491E484C28374E51006E1666 /* PhotoReviewSingle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoReviewSingle.swift; sourceTree = "<group>"; };
+		491E484C28374E51006E1666 /* ReviewImagesSinglePhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewImagesSinglePhotoView.swift; sourceTree = "<group>"; };
 		491E485228375176006E1666 /* PhotoReviewHomeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoReviewHomeModel.swift; sourceTree = "<group>"; };
 		492B5C25296BD42500E56553 /* DateUtility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateUtility.swift; sourceTree = "<group>"; };
 		492B5C27296BD99A00E56553 /* SidePropertiesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePropertiesView.swift; sourceTree = "<group>"; };
@@ -204,11 +204,8 @@
 		49398CC5296B7E7B00B324D0 /* Single */ = {
 			isa = PBXGroup;
 			children = (
-				491E484C28374E51006E1666 /* PhotoReviewSingle.swift */,
-				49398CC6296B7E9A00B324D0 /* ImagePropertiesView.swift */,
-				49398CC8296B813C00B324D0 /* PhotoReviewSingleModel.swift */,
-				492B5C27296BD99A00E56553 /* SidePropertiesView.swift */,
-				492B5C30296CE7EC00E56553 /* SaveModalView.swift */,
+				491E484C28374E51006E1666 /* ReviewImagesSinglePhotoView.swift */,
+				49B8FDBE2D874EDA0098504B /* Components */,
 			);
 			path = Single;
 			sourceTree = "<group>";
@@ -287,6 +284,17 @@
 				49B86EAE299E780400CD531A /* DirectoryType.swift */,
 			);
 			path = Enums;
+			sourceTree = "<group>";
+		};
+		49B8FDBE2D874EDA0098504B /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				49398CC6296B7E9A00B324D0 /* ImagePropertiesView.swift */,
+				49398CC8296B813C00B324D0 /* PhotoReviewSingleModel.swift */,
+				492B5C27296BD99A00E56553 /* SidePropertiesView.swift */,
+				492B5C30296CE7EC00E56553 /* SaveModalView.swift */,
+			);
+			path = Components;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -420,7 +428,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				491E484D28374E51006E1666 /* PhotoReviewSingle.swift in Sources */,
+				491E484D28374E51006E1666 /* ReviewImagesSinglePhotoView.swift in Sources */,
 				4942B7452D8670800062A1EC /* PhotoMetadata.swift in Sources */,
 				496E013029691C7C00543A18 /* KeyEventHandling.swift in Sources */,
 				4942B7432D86663F0062A1EC /* MetadataExtractor.swift in Sources */,

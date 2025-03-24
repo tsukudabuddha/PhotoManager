@@ -1,5 +1,5 @@
 //
-//  SingleImageViewer.swift
+//  ReviewImagesSinglePhotoView.swift
 //  PhotoManager
 //
 //  Created by Andrew Tsukuda on 5/19/22.
@@ -8,8 +8,7 @@
 import AppKit
 import SwiftUI
 
-// TODO: Rename to something better -- ReviewImagesView? Rename ReviewImagesView to ReviewHomeView
-struct PhotoReviewSingle: View {
+struct ReviewImagesSinglePhotoView: View {
   @ObservedObject var model: PhotoReviewSingleModel
   let window = NSApplication.shared.windows.first
   let handleBackPress: () -> Void
