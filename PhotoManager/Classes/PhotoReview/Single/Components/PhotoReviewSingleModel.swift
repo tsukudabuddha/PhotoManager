@@ -18,8 +18,6 @@ class PhotoReviewSingleModel: ObservableObject {
   
   @Published var images: [ReviewImageData]
   @Published var progress: CGFloat = 0
-  @Published var isPhotoManagerDirectory = false
-  @Published var updateImageData = false // Hack to force ui to update when imageData is updated (keepRaw/ keepJPG)
   var isVertical: Bool {
     guard let image = imageData.image else { return false }
     return image.size.width < image.size.height
@@ -41,44 +39,16 @@ class PhotoReviewSingleModel: ObservableObject {
     saveErrorMessage = nil
   }
 
-  private func areDirectoriesOverlapping(source: URL, destination: URL) -> Bool {
-    let sourcePath = source.standardizedFileURL.path
-    let destPath = destination.standardizedFileURL.path
-
-    // Check if they're the same directory
-    if sourcePath == destPath {
-      return true
-    }
-
-    // Check if destination is inside source
-    if destPath.hasPrefix(sourcePath + "/") {
-      return true
-    }
-
-    // Check if source is inside destination
-    if sourcePath.hasPrefix(destPath + "/") {
-      return true
-    }
-
-    return false
-  }
-  
-  
   // MARK: KeyPressHandler
   func keyPressHandler(keyCode: UInt16) {
     switch(keyCode) {
-      //    case 3: // F
     case 6: // Z - toggle keep jpg
       images[index].keepJPG = !imageData.keepJPG
-      updateImageData = !updateImageData
     case 7: // X - keep both
       images[index].keepJPG = true
       images[index].keepRAW = true
-      updateImageData = !updateImageData
-      //    case 38: // J
     case 8: // C - toggle keep raw
       images[index].keepRAW = !imageData.keepRAW
-      updateImageData = !updateImageData
     case 49: // Space - next
       nextPhoto()
     case 123: // Left Arrow - prev
@@ -86,7 +56,6 @@ class PhotoReviewSingleModel: ObservableObject {
     case 124: // Right Arrow - next
       nextPhoto()
     default:
-      print(keyCode)
       return
     }
   }
@@ -113,8 +82,6 @@ class PhotoReviewSingleModel: ObservableObject {
 
   @MainActor
   private func savePhotos(move: Bool = false, isPhotoManagerDirectory: Bool) async {
-    print("Saving photos - move: \(move) isPhotoManagerDirectory: \(isPhotoManagerDirectory)")
-
     // Reset progress and start saving
     progress = 0
     saveErrorMessage = nil
@@ -123,11 +90,11 @@ class PhotoReviewSingleModel: ObservableObject {
     // Defensive check: validate that source images aren't in the destination directory
     // This should be caught at the home screen, but check as a safety measure
     if let firstImage = images.first {
-      if let jpgURL = firstImage.jpgURL, areDirectoriesOverlapping(source: jpgURL.deletingLastPathComponent(), destination: destinationDirectory) {
+      if let jpgURL = firstImage.jpgURL, DirectoryValidator.areDirectoriesOverlapping(source: jpgURL.deletingLastPathComponent(), destination: destinationDirectory) {
         saveErrorMessage = "Cannot save: Source and destination directories are the same or overlapping."
         return
       }
-      if let rawURL = firstImage.rawURL, areDirectoriesOverlapping(source: rawURL.deletingLastPathComponent(), destination: destinationDirectory) {
+      if let rawURL = firstImage.rawURL, DirectoryValidator.areDirectoriesOverlapping(source: rawURL.deletingLastPathComponent(), destination: destinationDirectory) {
         saveErrorMessage = "Cannot save: Source and destination directories are the same or overlapping."
         return
       }
@@ -144,7 +111,6 @@ class PhotoReviewSingleModel: ObservableObject {
             // Update progress on main thread
             await MainActor.run {
               self.progress += 1
-              print("Saved RAW - progress: \(self.progress)")
             }
           }
         }
@@ -157,7 +123,6 @@ class PhotoReviewSingleModel: ObservableObject {
             // Update progress on main thread
             await MainActor.run {
               self.progress += 1
-              print("Saved JPG - progress: \(self.progress)")
             }
           }
         }
@@ -169,6 +134,5 @@ class PhotoReviewSingleModel: ObservableObject {
 
     // All saves complete - keep modal open to show completion message
     // User will click "Close" button to dismiss
-    print("All saves complete - progress: \(progress)")
   }
 }

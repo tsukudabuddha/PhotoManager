@@ -8,11 +8,10 @@
 import SwiftUI
 
 struct SidePropertiesView: View {
-  let imageData: ReviewImageData
+  @ObservedObject var imageData: ReviewImageData
   let index: Int
   let count: Int
-  let update: Bool // Hack to update JPG/ RAW text
-  
+
   var body: some View {
     VStack {
       if imageData.hasUsefulMetadata {

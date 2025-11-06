@@ -9,19 +9,13 @@ import SwiftUI
 
 struct ImportView: View {
   @ObservedObject var model: ImportViewModel
-  @State var isDebug: Bool = false
-  var destinationText: String {
-    return isDebug ? "Destination:" : "Photo Library:"
-  }
+
   var body: some View {
     VStack() {
       Spacer()
       // MARK: Input
       Section {
-        if isDebug {
-          debugInputs
-        } else {
-          VStack(alignment: .trailing) {
+        VStack(alignment: .trailing) {
             let isDisabled = model.selectedDrive == nil
             Picker("SD Card Drive:", selection: $model.selectedDrive) { // Image Source
               ForEach(model.availableDrives, id: \.self) {
@@ -43,13 +37,7 @@ struct ImportView: View {
                 .foregroundColor(.red)
                 .font(.caption)
             }
-//            HStack(alignment: .bottom) {
-//              Text("Seperate RAW files from JPEG")
-//              Toggle("", isOn: $model.storeRAWSeperately)
-//                .toggleStyle(.checkbox)
-//            }
-          }.fixedSize(horizontal: true, vertical: false)
-        }
+        }.fixedSize(horizontal: true, vertical: false)
       }
       .onAppear {
         model.updateImportButtonState()
@@ -67,9 +55,6 @@ struct ImportView: View {
         .disabled(model.importButtonsAreDisabled)
       Spacer()
       Spacer()
-      Button("Toggle Debug") {
-        isDebug.toggle()
-      }
     }
     .padding(EdgeInsets(
       top: 50,
@@ -104,25 +89,11 @@ struct ImportView: View {
       }
     }
   }
-  
-  @ViewBuilder private var debugInputs: some View {
-    VStack(alignment: .trailing) {
-      HStack { // Image Source
-        HStack {
-          Text("Source:")
-            .bold()
-          Text(model.sourceDirectory?.path ?? "Select your image folder")
-        }
-        Button("Select", action: { model.openPanel(for: .source) })
-      }
-      destinationSelector
-    }
-  }
-  
+
   @ViewBuilder private var destinationSelector: some View {
     HStack { // Image Destination
       HStack {
-        Text(destinationText)
+        Text("Photo Library:")
           .bold()
         Text(model.destinationDirectory?.path ?? "Select your image folder")
       }

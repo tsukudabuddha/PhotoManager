@@ -25,7 +25,6 @@ class ImportViewModel: ObservableObject {
   @Published var isPresentingCongratsAlert: Bool = false
   @Published var isPresentingErrorAlert: Bool = false
   @Published var directoriesOverlap: Bool = false
-//  @Published var storeRAWSeperately: Bool = true
   var errorText: String?
   @Published var isLoading: Bool = false
   @Published var progress: Int = 0
@@ -37,10 +36,7 @@ class ImportViewModel: ObservableObject {
   @Published var selectedDrive: URL?
   
   var fileManager: FileManager = FileManager.default
-  
-  // MARK: Observers
-  var selectDirectoryObserver: AnyCancellable?
-  
+
   init(imageManager: ImageManager) {
     self.imageManager = imageManager
     let mountedVolumes = fileManager.mountedVolumeURLs(includingResourceValuesForKeys: [.volumeIsRemovableKey, .isVolumeKey, .volumeIsRootFileSystemKey], options: .skipHiddenVolumes) ?? []
@@ -79,7 +75,7 @@ class ImportViewModel: ObservableObject {
       let source = selectedDrive ?? sourceDirectory!
       let destination = destinationDirectory!
 
-      if areDirectoriesOverlapping(source: source, destination: destination) {
+      if DirectoryValidator.areDirectoriesOverlapping(source: source, destination: destination) {
         directoriesOverlap = true
         importButtonsAreDisabled = true
         return
@@ -89,28 +85,6 @@ class ImportViewModel: ObservableObject {
     importButtonsAreDisabled = !hasSource || !hasDestination
   }
 
-  private func areDirectoriesOverlapping(source: URL, destination: URL) -> Bool {
-    let sourcePath = source.standardizedFileURL.path
-    let destPath = destination.standardizedFileURL.path
-
-    // Check if they're the same directory
-    if sourcePath == destPath {
-      return true
-    }
-
-    // Check if destination is inside source (e.g., importing from /SD to /SD/Library)
-    if destPath.hasPrefix(sourcePath + "/") {
-      return true
-    }
-
-    // Check if source is inside destination (e.g., importing from /Library/2024 to /Library)
-    if sourcePath.hasPrefix(destPath + "/") {
-      return true
-    }
-
-    return false
-  }
-  
   func refreshVolumes() {
     availableDrives = mountedVolumes.filter { $0.absoluteString != "file:///" }
     selectedDrive = availableDrives.first
@@ -152,7 +126,7 @@ class ImportViewModel: ObservableObject {
     }
 
     // Validate directories don't overlap
-    if areDirectoriesOverlapping(source: from, destination: destinationDirectory) {
+    if DirectoryValidator.areDirectoriesOverlapping(source: from, destination: destinationDirectory) {
       errorText = "Cannot import: Source and destination directories are the same or overlapping. This would cause files to be overwritten or deleted. Please select a different destination directory."
       isPresentingErrorAlert = true
       return

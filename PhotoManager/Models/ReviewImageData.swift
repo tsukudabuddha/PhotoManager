@@ -5,9 +5,10 @@
 //  Created by Andrew Tsukuda on 3/15/25.
 //
 import AppKit
+import Combine
 import Foundation
 
-class ReviewImageData: Identifiable {
+class ReviewImageData: Identifiable, ObservableObject {
   let rawURL: URL?
   let jpgURL: URL?
   var image: NSImage? {
@@ -18,11 +19,11 @@ class ReviewImageData: Identifiable {
     } else {
       return nil
     }
-    
+
   }
-  var keepJPG: Bool
-  var keepRAW: Bool
-  
+  @Published var keepJPG: Bool
+  @Published var keepRAW: Bool
+
   let metadata: PhotoMetadata
   var hasUsefulMetadata: Bool {
     return metadata.exifData != nil || metadata.tiffData != nil

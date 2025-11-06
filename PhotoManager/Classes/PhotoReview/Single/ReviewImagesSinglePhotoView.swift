@@ -51,8 +51,8 @@ struct ReviewImagesSinglePhotoView: View {
             .resizable()
             .scaledToFit()
             .background(KeyEventHandling(keyPressHandler: model.keyPressHandler))
-            
-          SidePropertiesView(imageData: model.imageData, index: model.index, count: model.images.count, update: model.updateImageData)
+
+          SidePropertiesView(imageData: model.imageData, index: model.index, count: model.images.count)
         }
         .frame(minWidth: window.frame.width * 0.6, maxWidth: window.frame.width * 0.8, minHeight: window.frame.height * 0.6, maxHeight: window.frame.height * 0.8)
         BottomPropertiesView(imageData: model.imageData, index: model.index, count: model.images.count)
@@ -75,7 +75,6 @@ fileprivate extension Array where Element == ReviewImageData {
         count += 1
       }
     }
-    print("total progress count: \(count)")
     return CGFloat(count)
   }
 }
