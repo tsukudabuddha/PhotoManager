@@ -40,6 +40,7 @@
 		49EA35DE2EBC889900590746 /* FileSystemService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EA35D92EBC889900590746 /* FileSystemService.swift */; };
 		49EA35DF2EBC889900590746 /* ImageSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EA35DB2EBC889900590746 /* ImageSaver.swift */; };
 		49EA35E12EBC8B1600590746 /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EA35E02EBC8B1600590746 /* AppError.swift */; };
+		49EA35E32EBC8BCF00590746 /* KeyCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EA35E22EBC8BCF00590746 /* KeyCode.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -97,6 +98,7 @@
 		49EA35DA2EBC889900590746 /* ImageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLoader.swift; sourceTree = "<group>"; };
 		49EA35DB2EBC889900590746 /* ImageSaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageSaver.swift; sourceTree = "<group>"; };
 		49EA35E02EBC8B1600590746 /* AppError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppError.swift; sourceTree = "<group>"; };
+		49EA35E22EBC8BCF00590746 /* KeyCode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCode.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -283,6 +285,7 @@
 		49B86EAD299E77FA00CD531A /* Enums */ = {
 			isa = PBXGroup;
 			children = (
+				49EA35E22EBC8BCF00590746 /* KeyCode.swift */,
 				49EA35E02EBC8B1600590746 /* AppError.swift */,
 				49B86EAB299E751C00CD531A /* FileType.swift */,
 				49B86EAE299E780400CD531A /* DirectoryType.swift */,
@@ -452,6 +455,7 @@
 				491E4846283737EF006E1666 /* ImageManager.swift in Sources */,
 				492B5C2F296BEED500E56553 /* Keys.swift in Sources */,
 				4942B73B2D8563C50062A1EC /* EXIFData.swift in Sources */,
+				49EA35E32EBC8BCF00590746 /* KeyCode.swift in Sources */,
 				49B86EAC299E751C00CD531A /* FileType.swift in Sources */,
 				49398CC9296B813C00B324D0 /* PhotoReviewSingleModel.swift in Sources */,
 				49A544422838308400FC860E /* ImportView.swift in Sources */,

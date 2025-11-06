@@ -44,6 +44,7 @@ class ImportViewModel: ObservableObject {
     self.availableDrives = mountedVolumes.filter { $0.absoluteString != "file:///" } // Only show removable drives
     self.selectedDrive = availableDrives.first
     self.destinationDirectory = URL(string: (userDefaults.object(forKey: "defaultImageFolder") as? String) ?? "")
+    updateImportButtonState()
   }
   
   func openPanel(for directory: DirectoryType) {

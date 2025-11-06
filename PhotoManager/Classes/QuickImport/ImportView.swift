@@ -39,9 +39,6 @@ struct ImportView: View {
             }
         }.fixedSize(horizontal: true, vertical: false)
       }
-      .onAppear {
-        model.updateImportButtonState()
-      }
       Spacer()
       
       // MARK: Buttons

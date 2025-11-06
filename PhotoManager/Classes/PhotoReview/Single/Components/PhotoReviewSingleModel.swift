@@ -42,22 +42,20 @@ class PhotoReviewSingleModel: ObservableObject {
 
   // MARK: KeyPressHandler
   func keyPressHandler(keyCode: UInt16) {
-    switch(keyCode) {
-    case 6: // Z - toggle keep jpg
+    guard let key = KeyCode(rawValue: keyCode) else { return }
+
+    switch key {
+    case .z:
       images[index].keepJPG = !imageData.keepJPG
-    case 7: // X - keep both
+    case .x:
       images[index].keepJPG = true
       images[index].keepRAW = true
-    case 8: // C - toggle keep raw
+    case .c:
       images[index].keepRAW = !imageData.keepRAW
-    case 49: // Space - next
+    case .space, .rightArrow:
       nextPhoto()
-    case 123: // Left Arrow - prev
+    case .leftArrow:
       previousPhoto()
-    case 124: // Right Arrow - next
-      nextPhoto()
-    default:
-      return
     }
   }
   

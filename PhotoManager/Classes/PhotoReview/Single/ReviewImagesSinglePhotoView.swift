@@ -10,14 +10,14 @@ import Combine
 import SwiftUI
 
 struct ReviewImagesSinglePhotoView: View {
-  @ObservedObject var model: PhotoReviewSingleModel
+  @StateObject var model: PhotoReviewSingleModel
   let window = NSApplication.shared.windows.first
   let handleBackPress: () -> Void
 
   @State var isModalPresented: Bool = false
 
-  init?(images: [ReviewImageData], destinationDirectory: URL, handleBackPress: @escaping () -> Void) {
-    self.model = PhotoReviewSingleModel(images: images, destinationDirectory: destinationDirectory)
+  init(images: [ReviewImageData], destinationDirectory: URL, handleBackPress: @escaping () -> Void) {
+    _model = StateObject(wrappedValue: PhotoReviewSingleModel(images: images, destinationDirectory: destinationDirectory))
     self.handleBackPress = handleBackPress
   }
   
