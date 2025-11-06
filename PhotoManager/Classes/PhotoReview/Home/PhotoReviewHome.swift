@@ -36,9 +36,16 @@ struct PhotoReviewHome: View {
         DirectorySelector(text: destinationText, path: model.destinationDirectory?.path ?? "") {
           model.openPanel(type: .destination)
         }
+        if model.directoriesOverlap {
+          Text("⚠️ Source and destination cannot be the same or overlapping")
+            .foregroundColor(.red)
+            .font(.caption)
+            .padding(.top, 4)
+        }
         Button("Review Images") {
           self.showImageViewer = true
         }
+        .disabled(model.directoriesOverlap || model.images.count == 0)
         Spacer()
         Spacer()
       }

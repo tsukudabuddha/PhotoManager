@@ -120,14 +120,15 @@ class PhotoReviewSingleModel: ObservableObject {
     saveErrorMessage = nil
     isSaving = true
 
-    // Validate that source images aren't in the destination directory
-    for image in images {
-      if let jpgURL = image.jpgURL, areDirectoriesOverlapping(source: jpgURL.deletingLastPathComponent(), destination: destinationDirectory) {
-        saveErrorMessage = "Cannot save: Source images are in the destination directory. This would cause files to be overwritten or deleted. Please select a different destination directory."
+    // Defensive check: validate that source images aren't in the destination directory
+    // This should be caught at the home screen, but check as a safety measure
+    if let firstImage = images.first {
+      if let jpgURL = firstImage.jpgURL, areDirectoriesOverlapping(source: jpgURL.deletingLastPathComponent(), destination: destinationDirectory) {
+        saveErrorMessage = "Cannot save: Source and destination directories are the same or overlapping."
         return
       }
-      if let rawURL = image.rawURL, areDirectoriesOverlapping(source: rawURL.deletingLastPathComponent(), destination: destinationDirectory) {
-        saveErrorMessage = "Cannot save: Source images are in the destination directory. This would cause files to be overwritten or deleted. Please select a different destination directory."
+      if let rawURL = firstImage.rawURL, areDirectoriesOverlapping(source: rawURL.deletingLastPathComponent(), destination: destinationDirectory) {
+        saveErrorMessage = "Cannot save: Source and destination directories are the same or overlapping."
         return
       }
     }
