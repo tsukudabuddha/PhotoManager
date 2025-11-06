@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import Combine
 import SwiftUI
 
 struct ReviewImagesSinglePhotoView: View {
@@ -14,11 +15,14 @@ struct ReviewImagesSinglePhotoView: View {
   let handleBackPress: () -> Void
   
   @State var isModalPresented: Bool = false
+  @State var isSaving: Bool = false
+  
+//  let progressCancellable: Cancellable
   
   init?(images: [ReviewImageData], destinationDirectory: URL, handleBackPress: @escaping () -> Void) {
-    guard let model = PhotoReviewSingleModel(images: images, destinationDirectory: destinationDirectory) else { return nil }
-    self.model = model
+    self.model = PhotoReviewSingleModel(images: images, destinationDirectory: destinationDirectory, isSaving: false)
     self.handleBackPress = handleBackPress
+    self.model = PhotoReviewSingleModel(images: images, destinationDirectory: destinationDirectory, isSaving: isSaving)
   }
   
   var body: some View {
@@ -32,7 +36,8 @@ struct ReviewImagesSinglePhotoView: View {
         .sheet(isPresented: $isModalPresented) {
           SaveModalView(moveAction: model.handleMovePhotos, copyAction: model.handleSavePhotos, closeAction: {
             self.isModalPresented = false
-          })
+            self.isSaving = false
+          }, isSaving: $isSaving.wrappedValue, isPresented: $isModalPresented, progress: model.progress, totalCount: model.images.progressTotalCount)
         }
       }
       if let nsImage = model.imageData.image, let window = window {
@@ -49,13 +54,23 @@ struct ReviewImagesSinglePhotoView: View {
       }
     }
     .padding(EdgeInsets(top: 32, leading: 16, bottom: 32, trailing: 16))
-      .overlay(model.isLoading && model.progress <= CGFloat(model.images.count) ? loadingOverlay : nil)
-    
   }
-  
-  @ViewBuilder private var loadingOverlay: some View {
-    // TODO: This is not appearing -- Needs investigation. Might need to move progress to saveImages completion handler
-    ProgressView("Saving Images...", value: model.progress, total: CGFloat(model.images.count))
+}
+
+fileprivate extension Array where Element == ReviewImageData {
+  var progressTotalCount: CGFloat {
+    var count = 0
+    for image in self {
+      if image.keepJPG {
+        count += 1
+      }
+      
+      if image.keepRAW {
+        count += 1
+      }
+    }
+    print("total progress count: \(count)")
+    return CGFloat(count)
   }
 }
 

@@ -6,7 +6,9 @@
 //
 
 import AppKit
+import Combine
 import Foundation
+import SwiftUI
 
 class PhotoReviewSingleModel: ObservableObject {
   @Published var index: Int = 0
@@ -16,7 +18,6 @@ class PhotoReviewSingleModel: ObservableObject {
   
   @Published var images: [ReviewImageData]
   @Published var progress: CGFloat = 0
-  @Published var isLoading: Bool = false
   @Published var isPhotoManagerDirectory = false
   @Published var updateImageData = false // Hack to force ui to update when imageData is updated (keepRaw/ keepJPG)
   var isVertical: Bool {
@@ -24,13 +25,14 @@ class PhotoReviewSingleModel: ObservableObject {
     return image.size.width < image.size.height
   }
   
+  var isSaving: Bool
   let imageManager = ImageManager()
   let destinationDirectory: URL
   
-  init?(images: [ReviewImageData], destinationDirectory: URL) {
-    guard images.count > 0 else { return nil }
+  init(images: [ReviewImageData], destinationDirectory: URL, isSaving: Bool) {
     self.images = images
     self.destinationDirectory = destinationDirectory
+    self.isSaving = isSaving
   }
   
   
@@ -70,33 +72,46 @@ class PhotoReviewSingleModel: ObservableObject {
   }
   
   func handleMovePhotos(isPhotoManagerDirectory: Bool) {
-    savePhotos(move: true, isPhotoManagerDirectory: isPhotoManagerDirectory)
+    Task {
+      savePhotos(move: true, isPhotoManagerDirectory: isPhotoManagerDirectory)
+    }
   }
   
   func handleSavePhotos(isPhotoManagerDirectory: Bool) {
-    savePhotos(isPhotoManagerDirectory: isPhotoManagerDirectory)
+    Task {
+      savePhotos(isPhotoManagerDirectory: isPhotoManagerDirectory)
+    }
   }
   
   private func savePhotos(move: Bool = false, isPhotoManagerDirectory: Bool) {
-    isLoading = true
-    progress = 0
+    print("Saving photos - move: \(move) isPhotoManagerDirectory: \(isPhotoManagerDirectory)")
+    DispatchQueue.main.async {
+      self.progress = 0 // TODO: (atsu) receive(on:) or something
+    }
+    self.isSaving = true
     for image in images {
-      progress += 1
       if image.keepRAW, let rawURL = image.rawURL {
         // TODO: Handle errors
         try? imageManager.saveImage(from: rawURL, to: destinationDirectory, fileType: .raw, move: move) { num in
-          print(num) // TODO: What it do?
+          DispatchQueue.main.async {
+            self.progress += 1 // TODO: (atsu) receive(on:) or something
+          }
+          print("success: \(self.progress)")
         }
       }
       if image.keepJPG, let jpgURL = image.jpgURL {
         // TODO: Handle errors
         try? imageManager.saveImage(from: jpgURL, to: destinationDirectory, fileType: .jpg, move: move) { num in
-          print(num) // TODO: What it do?
+          DispatchQueue.main.async {
+            self.progress += 1 // TODO: (atsu) receive(on:) or something
+          }
+          print("success: \(self.progress)")
         }
       }
     }
-    progress = 0
-    isLoading = false
-    
+    self.isSaving = false
+    DispatchQueue.main.async {
+      self.progress = 0 // TODO: (atsu) receive(on:) or something
+    }
   }
 }

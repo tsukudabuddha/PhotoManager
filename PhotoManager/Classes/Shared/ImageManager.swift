@@ -62,6 +62,7 @@ class ImageManager: ObservableObject {
     } else {
       let success = fileManager.secureCopyItem(at: sourceImageUrl, to: toURL)
     }
+    progressUpdateMethod?(0) // TODO: (atsu) remove int from update method
   }
   
   func saveImages(from sourceUrl: URL, to photoLibraryUrl: URL, fileType: FileType, move: Bool, progressUpdateMethod: @escaping (Int) -> Void, completion: (() -> Void)? = nil) throws {
