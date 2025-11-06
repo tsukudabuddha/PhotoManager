@@ -39,6 +39,7 @@
 		49EA35DD2EBC889900590746 /* ImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EA35DA2EBC889900590746 /* ImageLoader.swift */; };
 		49EA35DE2EBC889900590746 /* FileSystemService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EA35D92EBC889900590746 /* FileSystemService.swift */; };
 		49EA35DF2EBC889900590746 /* ImageSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EA35DB2EBC889900590746 /* ImageSaver.swift */; };
+		49EA35E12EBC8B1600590746 /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EA35E02EBC8B1600590746 /* AppError.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -95,6 +96,7 @@
 		49EA35D92EBC889900590746 /* FileSystemService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSystemService.swift; sourceTree = "<group>"; };
 		49EA35DA2EBC889900590746 /* ImageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLoader.swift; sourceTree = "<group>"; };
 		49EA35DB2EBC889900590746 /* ImageSaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageSaver.swift; sourceTree = "<group>"; };
+		49EA35E02EBC8B1600590746 /* AppError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppError.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -281,6 +283,7 @@
 		49B86EAD299E77FA00CD531A /* Enums */ = {
 			isa = PBXGroup;
 			children = (
+				49EA35E02EBC8B1600590746 /* AppError.swift */,
 				49B86EAB299E751C00CD531A /* FileType.swift */,
 				49B86EAE299E780400CD531A /* DirectoryType.swift */,
 			);
@@ -466,6 +469,7 @@
 				49B86EA4299E6F2F00CD531A /* DirectorySelector.swift in Sources */,
 				492B5C31296CE7EC00E56553 /* SaveModalView.swift in Sources */,
 				49EA35D82EBC889000590746 /* DirectoryValidator.swift in Sources */,
+				49EA35E12EBC8B1600590746 /* AppError.swift in Sources */,
 				49A544442838313100FC860E /* ImportViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

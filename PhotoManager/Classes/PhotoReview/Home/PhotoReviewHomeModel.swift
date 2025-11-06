@@ -16,16 +16,24 @@ class PhotoReviewHomeModel: ObservableObject {
   }
   @Published var imageManager = ImageManager()
   @Published var directoriesOverlap: Bool = false
+  @Published var errorMessage: String?
 
   let userDefaults = UserDefaults.standard
 
-  // TODO: Move this to a DirectoryManager or something + reuse
   @Published var sourceDirectory: URL? = nil {
     didSet {
       if let directory = sourceDirectory {
-        // TODO: Handle errors in the UI
-        try? imageManager.loadImagesForReview(from: directory)
-        images = imageManager.imagesForReview.sorted(by: { $0.metadata.date < $1.metadata.date })
+        do {
+          try imageManager.loadImagesForReview(from: directory)
+          images = imageManager.imagesForReview.sorted(by: { $0.metadata.date < $1.metadata.date })
+          errorMessage = nil
+        } catch let error as AppError {
+          errorMessage = error.localizedDescription
+          images = []
+        } catch {
+          errorMessage = "Failed to load images: \(error.localizedDescription)"
+          images = []
+        }
       }
       updateValidation()
     }

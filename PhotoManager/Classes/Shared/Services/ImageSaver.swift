@@ -31,7 +31,7 @@ class ImageSaver {
   ///   - move: Whether to move (true) or copy (false) the file
   ///   - progressUpdateMethod: Optional closure for progress updates
   ///   - completion: Optional completion closure
-  /// - Throws: ImageSavingError if save operation fails
+  /// - Throws: AppError if save operation fails
   func saveImage(
     from sourceImageUrl: URL,
     to photoLibraryUrl: URL,
@@ -43,7 +43,12 @@ class ImageSaver {
     let fileName = sourceImageUrl.lastPathComponent
     let metadataExtractor = MetadataExtractor(url: sourceImageUrl)
 
-    let date = try metadataExtractor.getPhotoDate()
+    let date: Date
+    do {
+      date = try metadataExtractor.getPhotoDate()
+    } catch {
+      throw AppError.metadataExtractionFailed(sourceImageUrl)
+    }
 
     // Add directory path components. E.g. /Photos -> /Photos/20XX/May
     var toURL = photoLibraryUrl
@@ -63,12 +68,24 @@ class ImageSaver {
     // Include the filename. E.g. /Photos/20XX/May -> /Photos/20XX/May/DSC0000.JPG
     toURL = toURL.appendingPathComponent(fileName)
 
-    // TODO: Handle Errors
-    if move {
-      _ = try? fileManager.moveItem(at: sourceImageUrl, to: toURL)
-    } else {
-      let success = fileManager.secureCopyItem(at: sourceImageUrl, to: toURL)
+    // Perform copy or move operation
+    do {
+      if move {
+        try fileManager.moveItem(at: sourceImageUrl, to: toURL)
+      } else {
+        let success = fileManager.secureCopyItem(at: sourceImageUrl, to: toURL)
+        if !success {
+          throw AppError.fileCopyFailed(source: sourceImageUrl, destination: toURL)
+        }
+      }
+    } catch {
+      if move {
+        throw AppError.fileMoveFailed(source: sourceImageUrl, destination: toURL)
+      } else {
+        throw AppError.fileCopyFailed(source: sourceImageUrl, destination: toURL)
+      }
     }
+
     progressUpdateMethod?(0) // TODO: (atsu) remove int from update method
   }
 
@@ -80,7 +97,7 @@ class ImageSaver {
   ///   - move: Whether to move (true) or copy (false) files
   ///   - progressUpdateMethod: Closure for progress updates
   ///   - completion: Optional completion closure
-  /// - Throws: ImageSavingError if batch save fails
+  /// - Throws: AppError if batch save fails
   /// - Returns: Total number of images to be saved
   @discardableResult
   func saveImages(
@@ -96,7 +113,7 @@ class ImageSaver {
       includingPropertiesForKeys: nil,
       options: .skipsHiddenFiles
     ) else {
-      throw ImageSavingError.unableToReadSourceDirectory(sourceUrl)
+      throw AppError.unableToReadSourceDirectory(sourceUrl)
     }
 
     var subDirectories = [URL]()
@@ -126,10 +143,5 @@ class ImageSaver {
     completion?()
 
     return total
-  }
-
-  enum ImageSavingError: Error {
-    case unableToReadSourceDirectory(URL)
-    case metadataExtractionFailed
   }
 }

@@ -106,7 +106,17 @@ class PhotoReviewSingleModel: ObservableObject {
         if image.keepRAW, let rawURL = image.rawURL {
           group.addTask {
             // Perform the save operation on a background thread
-            try? self.imageManager.saveImage(from: rawURL, to: self.destinationDirectory, fileType: .raw, move: move)
+            do {
+              try self.imageManager.saveImage(from: rawURL, to: self.destinationDirectory, fileType: .raw, move: move)
+            } catch let error as AppError {
+              await MainActor.run {
+                self.saveErrorMessage = error.localizedDescription
+              }
+            } catch {
+              await MainActor.run {
+                self.saveErrorMessage = "Failed to save RAW image: \(error.localizedDescription)"
+              }
+            }
 
             // Update progress on main thread
             await MainActor.run {
@@ -118,7 +128,17 @@ class PhotoReviewSingleModel: ObservableObject {
         if image.keepJPG, let jpgURL = image.jpgURL {
           group.addTask {
             // Perform the save operation on a background thread
-            try? self.imageManager.saveImage(from: jpgURL, to: self.destinationDirectory, fileType: .jpg, move: move)
+            do {
+              try self.imageManager.saveImage(from: jpgURL, to: self.destinationDirectory, fileType: .jpg, move: move)
+            } catch let error as AppError {
+              await MainActor.run {
+                self.saveErrorMessage = error.localizedDescription
+              }
+            } catch {
+              await MainActor.run {
+                self.saveErrorMessage = "Failed to save JPEG image: \(error.localizedDescription)"
+              }
+            }
 
             // Update progress on main thread
             await MainActor.run {

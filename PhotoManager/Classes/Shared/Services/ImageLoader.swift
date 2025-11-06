@@ -18,12 +18,18 @@ class ImageLoader {
   /// Load images from a directory for review, grouping RAW+JPEG pairs
   /// - Parameter url: The source directory URL
   /// - Returns: Array of ReviewImageData objects
-  /// - Throws: ImageLoadingError if loading fails
+  /// - Throws: AppError if loading fails
   func loadImagesForReview(from url: URL) throws -> [ReviewImageData] {
-    let allFileUrls = try fileSystemService.getAllFileURLs(fromDirectory: url)
-    let sourceImageUrls = allFileUrls.filter { FileType.isValidImageFile(url: $0, fileType: .all) }
+    do {
+      let allFileUrls = try fileSystemService.getAllFileURLs(fromDirectory: url)
+      let sourceImageUrls = allFileUrls.filter { FileType.isValidImageFile(url: $0, fileType: .all) }
 
-    return try imagesForReview(from: sourceImageUrls)
+      return try imagesForReview(from: sourceImageUrls)
+    } catch let error as FileSystemService.FileSystemError {
+      throw AppError.directoryNotAccessible(url)
+    } catch {
+      throw AppError.imageLoadingFailed(error.localizedDescription)
+    }
   }
 
   // MARK: - Private Helpers
@@ -31,7 +37,7 @@ class ImageLoader {
   /// Group RAW and JPEG files by filename and create ReviewImageData objects
   /// - Parameter sourceImageUrls: Array of source image URLs
   /// - Returns: Array of ReviewImageData objects
-  /// - Throws: ImageLoadingError if processing fails
+  /// - Throws: AppError if processing fails
   private func imagesForReview(from sourceImageUrls: [URL]) throws -> [ReviewImageData] {
     // Group urls by name (to group raw + jpeg images)
     let rawImageUrls = sourceImageUrls.filter { FileType.isValidImageFile(url: $0, fileType: .raw) }
@@ -47,23 +53,19 @@ class ImageLoader {
       let rawUrl = rawImageUrls.first { $0.lastPathComponent.dropLast(4) == fileName }
 
       guard jpgUrl != nil || rawUrl != nil else {
-        throw ImageLoadingError.noValidUrl
+        throw AppError.noValidImageUrl
       }
 
-      let metadata = try MetadataExtractor(url: jpgUrl ?? rawUrl!).extractMetadata()
-      guard let imageData = try? ReviewImageData(rawURL: rawUrl, jpgURL: jpgUrl, metadata: metadata) else {
-        // TODO: Throw an error or log or something
+      do {
+        let metadata = try MetadataExtractor(url: jpgUrl ?? rawUrl!).extractMetadata()
+        let imageData = try ReviewImageData(rawURL: rawUrl, jpgURL: jpgUrl, metadata: metadata)
+        images.append(imageData)
+      } catch {
+        // Log error but continue processing other images
         continue
       }
-      images.append(imageData)
     }
 
     return images
-  }
-
-  enum ImageLoadingError: Error {
-    case directoryNotAccessible(URL)
-    case noValidUrl
-    case unableToLoadDate
   }
 }
