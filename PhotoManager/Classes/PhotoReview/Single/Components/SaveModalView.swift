@@ -17,10 +17,25 @@ struct SaveModalView: View {
   @Binding var isPresented: Bool
   let progress: CGFloat
   let totalCount: CGFloat
+  let errorMessage: String?
   
   var body: some View {
     VStack(spacing: 16) {
-      if isSaving {
+      if let errorMessage = errorMessage {
+        VStack(spacing: 12) {
+          Text("Error")
+            .font(.headline)
+            .foregroundColor(.red)
+          Text(errorMessage)
+            .font(.body)
+            .multilineTextAlignment(.center)
+            .padding()
+          Button("Close") {
+            closeAction()
+          }
+        }
+        .frame(minWidth: 350, minHeight: 150)
+      } else if isSaving {
         VStack(spacing: 12) {
           if progress < totalCount {
             Text("Saving Images...")

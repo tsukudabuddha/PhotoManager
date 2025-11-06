@@ -26,6 +26,7 @@ class PhotoReviewSingleModel: ObservableObject {
   }
   
   @Published var isSaving: Bool = false
+  @Published var saveErrorMessage: String?
   let imageManager = ImageManager()
   let destinationDirectory: URL
 
@@ -37,6 +38,29 @@ class PhotoReviewSingleModel: ObservableObject {
   func resetSaveState() {
     isSaving = false
     progress = 0
+    saveErrorMessage = nil
+  }
+
+  private func areDirectoriesOverlapping(source: URL, destination: URL) -> Bool {
+    let sourcePath = source.standardizedFileURL.path
+    let destPath = destination.standardizedFileURL.path
+
+    // Check if they're the same directory
+    if sourcePath == destPath {
+      return true
+    }
+
+    // Check if destination is inside source
+    if destPath.hasPrefix(sourcePath + "/") {
+      return true
+    }
+
+    // Check if source is inside destination
+    if sourcePath.hasPrefix(destPath + "/") {
+      return true
+    }
+
+    return false
   }
   
   
@@ -93,7 +117,20 @@ class PhotoReviewSingleModel: ObservableObject {
 
     // Reset progress and start saving
     progress = 0
+    saveErrorMessage = nil
     isSaving = true
+
+    // Validate that source images aren't in the destination directory
+    for image in images {
+      if let jpgURL = image.jpgURL, areDirectoriesOverlapping(source: jpgURL.deletingLastPathComponent(), destination: destinationDirectory) {
+        saveErrorMessage = "Cannot save: Source images are in the destination directory. This would cause files to be overwritten or deleted. Please select a different destination directory."
+        return
+      }
+      if let rawURL = image.rawURL, areDirectoriesOverlapping(source: rawURL.deletingLastPathComponent(), destination: destinationDirectory) {
+        saveErrorMessage = "Cannot save: Source images are in the destination directory. This would cause files to be overwritten or deleted. Please select a different destination directory."
+        return
+      }
+    }
 
     // Perform saves on background queue
     await withTaskGroup(of: Void.self) { group in

@@ -38,6 +38,11 @@ struct ImportView: View {
               
             }
             destinationSelector
+            if model.directoriesOverlap {
+              Text("⚠️ Source and destination cannot be the same or overlapping")
+                .foregroundColor(.red)
+                .font(.caption)
+            }
 //            HStack(alignment: .bottom) {
 //              Text("Seperate RAW files from JPEG")
 //              Toggle("", isOn: $model.storeRAWSeperately)

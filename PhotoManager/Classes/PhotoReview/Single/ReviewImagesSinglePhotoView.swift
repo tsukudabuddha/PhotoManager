@@ -40,7 +40,8 @@ struct ReviewImagesSinglePhotoView: View {
             isSaving: model.isSaving,
             isPresented: $isModalPresented,
             progress: model.progress,
-            totalCount: model.images.progressTotalCount
+            totalCount: model.images.progressTotalCount,
+            errorMessage: model.saveErrorMessage
           )
         }
       }
@@ -65,11 +66,12 @@ fileprivate extension Array where Element == ReviewImageData {
   var progressTotalCount: CGFloat {
     var count = 0
     for image in self {
-      if image.keepJPG {
+      // Only count if both the flag is true AND the URL exists
+      if image.keepJPG && image.jpgURL != nil {
         count += 1
       }
-      
-      if image.keepRAW {
+
+      if image.keepRAW && image.rawURL != nil {
         count += 1
       }
     }

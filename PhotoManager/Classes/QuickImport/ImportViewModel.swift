@@ -24,6 +24,7 @@ class ImportViewModel: ObservableObject {
   @Published var importButtonsAreDisabled: Bool = true
   @Published var isPresentingCongratsAlert: Bool = false
   @Published var isPresentingErrorAlert: Bool = false
+  @Published var directoriesOverlap: Bool = false
 //  @Published var storeRAWSeperately: Bool = true
   var errorText: String?
   @Published var isLoading: Bool = false
@@ -69,7 +70,45 @@ class ImportViewModel: ObservableObject {
   }
   
   func updateImportButtonState() {
-    importButtonsAreDisabled = (sourceDirectory == nil && selectedDrive == nil) || destinationDirectory == nil
+    let hasSource = sourceDirectory != nil || selectedDrive != nil
+    let hasDestination = destinationDirectory != nil
+
+    // Check if source and destination are the same or overlapping
+    directoriesOverlap = false
+    if hasSource && hasDestination {
+      let source = selectedDrive ?? sourceDirectory!
+      let destination = destinationDirectory!
+
+      if areDirectoriesOverlapping(source: source, destination: destination) {
+        directoriesOverlap = true
+        importButtonsAreDisabled = true
+        return
+      }
+    }
+
+    importButtonsAreDisabled = !hasSource || !hasDestination
+  }
+
+  private func areDirectoriesOverlapping(source: URL, destination: URL) -> Bool {
+    let sourcePath = source.standardizedFileURL.path
+    let destPath = destination.standardizedFileURL.path
+
+    // Check if they're the same directory
+    if sourcePath == destPath {
+      return true
+    }
+
+    // Check if destination is inside source (e.g., importing from /SD to /SD/Library)
+    if destPath.hasPrefix(sourcePath + "/") {
+      return true
+    }
+
+    // Check if source is inside destination (e.g., importing from /Library/2024 to /Library)
+    if sourcePath.hasPrefix(destPath + "/") {
+      return true
+    }
+
+    return false
   }
   
   func refreshVolumes() {
@@ -96,21 +135,30 @@ class ImportViewModel: ObservableObject {
   // MARK: Helpers
   private func importImages(fileType: FileType) {
     guard let destinationDirectory = destinationDirectory else {
-      errorText = "missing destination directory"
+      errorText = "Missing destination directory"
       isPresentingErrorAlert = true
       return
     }
-    isLoading = true
+
     let from: URL
     if let selectedDrive = selectedDrive {
       from = selectedDrive
     } else if let sourceDirectory = sourceDirectory {
       from = sourceDirectory
     } else {
-      errorText = "missing source directory"
+      errorText = "Missing source directory"
       isPresentingErrorAlert = true
       return
     }
+
+    // Validate directories don't overlap
+    if areDirectoriesOverlapping(source: from, destination: destinationDirectory) {
+      errorText = "Cannot import: Source and destination directories are the same or overlapping. This would cause files to be overwritten or deleted. Please select a different destination directory."
+      isPresentingErrorAlert = true
+      return
+    }
+
+    isLoading = true
     DispatchQueue.global(qos: .background).async {
       // TODO: Handle errors
       try? self.imageManager.saveImages(
@@ -131,6 +179,6 @@ class ImportViewModel: ObservableObject {
           }
         })
     }
-    
+
   }
 }
