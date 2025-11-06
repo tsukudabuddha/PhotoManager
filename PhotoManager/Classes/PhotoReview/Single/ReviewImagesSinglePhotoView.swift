@@ -13,16 +13,12 @@ struct ReviewImagesSinglePhotoView: View {
   @ObservedObject var model: PhotoReviewSingleModel
   let window = NSApplication.shared.windows.first
   let handleBackPress: () -> Void
-  
+
   @State var isModalPresented: Bool = false
-  @State var isSaving: Bool = false
-  
-//  let progressCancellable: Cancellable
-  
+
   init?(images: [ReviewImageData], destinationDirectory: URL, handleBackPress: @escaping () -> Void) {
-    self.model = PhotoReviewSingleModel(images: images, destinationDirectory: destinationDirectory, isSaving: false)
+    self.model = PhotoReviewSingleModel(images: images, destinationDirectory: destinationDirectory)
     self.handleBackPress = handleBackPress
-    self.model = PhotoReviewSingleModel(images: images, destinationDirectory: destinationDirectory, isSaving: isSaving)
   }
   
   var body: some View {
@@ -34,10 +30,18 @@ struct ReviewImagesSinglePhotoView: View {
           self.isModalPresented = true
         }
         .sheet(isPresented: $isModalPresented) {
-          SaveModalView(moveAction: model.handleMovePhotos, copyAction: model.handleSavePhotos, closeAction: {
-            self.isModalPresented = false
-            self.isSaving = false
-          }, isSaving: $isSaving.wrappedValue, isPresented: $isModalPresented, progress: model.progress, totalCount: model.images.progressTotalCount)
+          SaveModalView(
+            moveAction: model.handleMovePhotos,
+            copyAction: model.handleSavePhotos,
+            closeAction: {
+              model.resetSaveState()
+              self.isModalPresented = false
+            },
+            isSaving: model.isSaving,
+            isPresented: $isModalPresented,
+            progress: model.progress,
+            totalCount: model.images.progressTotalCount
+          )
         }
       }
       if let nsImage = model.imageData.image, let window = window {

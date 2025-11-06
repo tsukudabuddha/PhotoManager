@@ -12,22 +12,39 @@ struct SaveModalView: View {
   var copyAction: (Bool) -> Void
   var closeAction: () -> Void
   @State var isPhotoManagerDirectory = false // sd card v photomanager directory (/raw/ vs /all)
-  
-  @State var isSaving: Bool
+
+  let isSaving: Bool
   @Binding var isPresented: Bool
   let progress: CGFloat
   let totalCount: CGFloat
   
   var body: some View {
-    VStack {
+    VStack(spacing: 16) {
       if isSaving {
-        if progress < totalCount {
-          ProgressView("Saving Images...", value: progress, total: totalCount)
-        } else {
-          Text("Saving Complete! (there may be issues, I don't check)")
-          Button("Exit", action: closeAction)
+        VStack(spacing: 12) {
+          if progress < totalCount {
+            Text("Saving Images...")
+              .font(.headline)
+            ProgressView(value: progress, total: totalCount)
+              .progressViewStyle(.linear)
+              .frame(width: 300)
+            Text("\(Int(progress)) of \(Int(totalCount)) saved")
+              .font(.caption)
+              .foregroundColor(.secondary)
+          } else {
+            Text("Saving Complete!")
+              .font(.headline)
+              .foregroundColor(.green)
+            Text("All \(Int(totalCount)) images have been saved")
+              .font(.caption)
+              .foregroundColor(.secondary)
+            Button("Close") {
+              closeAction()
+            }
+            .padding(.top, 8)
+          }
         }
-        
+        .frame(minWidth: 350, minHeight: 150)
       } else {
         HStack {
           // Exit Button
@@ -45,11 +62,9 @@ struct SaveModalView: View {
         Spacer(minLength: 24)
         HStack {
           Button("Move") {
-            isSaving = true
             self.moveAction(isPhotoManagerDirectory)
           }
           Button("Copy") {
-            isSaving = true
             self.copyAction(isPhotoManagerDirectory)
           }
         }

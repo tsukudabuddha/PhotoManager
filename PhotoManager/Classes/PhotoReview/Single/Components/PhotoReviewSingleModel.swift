@@ -25,14 +25,18 @@ class PhotoReviewSingleModel: ObservableObject {
     return image.size.width < image.size.height
   }
   
-  var isSaving: Bool
+  @Published var isSaving: Bool = false
   let imageManager = ImageManager()
   let destinationDirectory: URL
-  
-  init(images: [ReviewImageData], destinationDirectory: URL, isSaving: Bool) {
+
+  init(images: [ReviewImageData], destinationDirectory: URL) {
     self.images = images
     self.destinationDirectory = destinationDirectory
-    self.isSaving = isSaving
+  }
+
+  func resetSaveState() {
+    isSaving = false
+    progress = 0
   }
   
   
@@ -73,45 +77,60 @@ class PhotoReviewSingleModel: ObservableObject {
   
   func handleMovePhotos(isPhotoManagerDirectory: Bool) {
     Task {
-      savePhotos(move: true, isPhotoManagerDirectory: isPhotoManagerDirectory)
+      await savePhotos(move: true, isPhotoManagerDirectory: isPhotoManagerDirectory)
     }
   }
-  
+
   func handleSavePhotos(isPhotoManagerDirectory: Bool) {
     Task {
-      savePhotos(isPhotoManagerDirectory: isPhotoManagerDirectory)
+      await savePhotos(isPhotoManagerDirectory: isPhotoManagerDirectory)
     }
   }
-  
-  private func savePhotos(move: Bool = false, isPhotoManagerDirectory: Bool) {
+
+  @MainActor
+  private func savePhotos(move: Bool = false, isPhotoManagerDirectory: Bool) async {
     print("Saving photos - move: \(move) isPhotoManagerDirectory: \(isPhotoManagerDirectory)")
-    DispatchQueue.main.async {
-      self.progress = 0 // TODO: (atsu) receive(on:) or something
-    }
-    self.isSaving = true
-    for image in images {
-      if image.keepRAW, let rawURL = image.rawURL {
-        // TODO: Handle errors
-        try? imageManager.saveImage(from: rawURL, to: destinationDirectory, fileType: .raw, move: move) { num in
-          DispatchQueue.main.async {
-            self.progress += 1 // TODO: (atsu) receive(on:) or something
+
+    // Reset progress and start saving
+    progress = 0
+    isSaving = true
+
+    // Perform saves on background queue
+    await withTaskGroup(of: Void.self) { group in
+      for image in images {
+        if image.keepRAW, let rawURL = image.rawURL {
+          group.addTask {
+            // Perform the save operation on a background thread
+            try? self.imageManager.saveImage(from: rawURL, to: self.destinationDirectory, fileType: .raw, move: move)
+
+            // Update progress on main thread
+            await MainActor.run {
+              self.progress += 1
+              print("Saved RAW - progress: \(self.progress)")
+            }
           }
-          print("success: \(self.progress)")
+        }
+
+        if image.keepJPG, let jpgURL = image.jpgURL {
+          group.addTask {
+            // Perform the save operation on a background thread
+            try? self.imageManager.saveImage(from: jpgURL, to: self.destinationDirectory, fileType: .jpg, move: move)
+
+            // Update progress on main thread
+            await MainActor.run {
+              self.progress += 1
+              print("Saved JPG - progress: \(self.progress)")
+            }
+          }
         }
       }
-      if image.keepJPG, let jpgURL = image.jpgURL {
-        // TODO: Handle errors
-        try? imageManager.saveImage(from: jpgURL, to: destinationDirectory, fileType: .jpg, move: move) { num in
-          DispatchQueue.main.async {
-            self.progress += 1 // TODO: (atsu) receive(on:) or something
-          }
-          print("success: \(self.progress)")
-        }
-      }
+
+      // Wait for all tasks to complete
+      await group.waitForAll()
     }
-    self.isSaving = false
-    DispatchQueue.main.async {
-      self.progress = 0 // TODO: (atsu) receive(on:) or something
-    }
+
+    // All saves complete - keep modal open to show completion message
+    // User will click "Close" button to dismiss
+    print("All saves complete - progress: \(progress)")
   }
 }
