@@ -10,6 +10,7 @@ import Combine
 import Foundation
 import SwiftUI
 
+@MainActor
 class PhotoReviewSingleModel: ObservableObject {
   @Published var index: Int = 0
   var imageData: ReviewImageData {
@@ -80,7 +81,6 @@ class PhotoReviewSingleModel: ObservableObject {
     }
   }
 
-  @MainActor
   private func savePhotos(move: Bool = false, isPhotoManagerDirectory: Bool) async {
     // Reset progress and start saving
     progress = 0

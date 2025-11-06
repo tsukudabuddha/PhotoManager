@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ImportView: View {
-  @ObservedObject var model: ImportViewModel
+  @StateObject private var model = ImportViewModel(imageManager: ImageManager())
 
   var body: some View {
     VStack() {

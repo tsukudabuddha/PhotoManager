@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+@MainActor
 class PhotoReviewHomeModel: ObservableObject {
   @Published var destinationDirectory: URL? = nil {
     didSet {

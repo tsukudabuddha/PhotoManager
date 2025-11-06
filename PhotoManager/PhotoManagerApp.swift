@@ -12,16 +12,15 @@ struct PhotoManagerApp: App {
   var body: some Scene {
     WindowGroup {
       TabView {
-        PhotoReviewHome(model: PhotoReviewHomeModel(images: []))
+        PhotoReviewHome()
           .tabItem {
             Text("Review Images")
           }
-        ImportView(model: ImportViewModel(imageManager: ImageManager()))
+        ImportView()
           .tabItem {
             Text("Quick Import")
           }
       }
-      
     }
   }
 }

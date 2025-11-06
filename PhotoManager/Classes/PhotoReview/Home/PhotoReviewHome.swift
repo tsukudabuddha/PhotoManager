@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PhotoReviewHome: View {
-  @ObservedObject var model: PhotoReviewHomeModel
+  @StateObject private var model = PhotoReviewHomeModel(images: [])
   var sourceText: String {
     return "Photos to Review:"
   }

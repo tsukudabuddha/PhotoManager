@@ -8,6 +8,7 @@
 import Combine
 import SwiftUI
 
+@MainActor
 class ImportViewModel: ObservableObject {
   let userDefaults = UserDefaults.standard
   @ObservedObject var imageManager: ImageManager
@@ -91,23 +92,31 @@ class ImportViewModel: ObservableObject {
   }
   
   func importJPEG() {
-    importImages(fileType: .jpg)
+    Task {
+      await importImages(fileType: .jpg)
+    }
   }
-  
+
   func importRAW() {
-    importImages(fileType: .raw)
+    Task {
+      await importImages(fileType: .raw)
+    }
   }
-  
+
   func importVideo() {
-    importImages(fileType: .video)
+    Task {
+      await importImages(fileType: .video)
+    }
   }
-  
+
   func importAll() {
-    importImages(fileType: .all)
+    Task {
+      await importImages(fileType: .all)
+    }
   }
   
   // MARK: Helpers
-  private func importImages(fileType: FileType) {
+  private func importImages(fileType: FileType) async {
     guard let destinationDirectory = destinationDirectory else {
       errorText = "Missing destination directory"
       isPresentingErrorAlert = true
@@ -133,26 +142,37 @@ class ImportViewModel: ObservableObject {
     }
 
     isLoading = true
-    DispatchQueue.global(qos: .background).async {
-      // TODO: Handle errors
-      try? self.imageManager.saveImages(
-        from: from,
-        to: destinationDirectory,
-        fileType: fileType,
-        move: false,// TODO: Allow user to choose
-        progressUpdateMethod: { progressIncrement in
-          DispatchQueue.main.async {
-            self.progress += progressIncrement
-          }
-        },
-        completion: { [weak self] in
-          DispatchQueue.main.async {
-            self?.isPresentingCongratsAlert = true
-            self?.isLoading = false
-            self?.progress = 0
-          }
-        })
-    }
 
+    // Perform import on background thread
+    await Task.detached(priority: .userInitiated) {
+      do {
+        try self.imageManager.saveImages(
+          from: from,
+          to: destinationDirectory,
+          fileType: fileType,
+          move: false, // TODO: Allow user to choose
+          progressUpdateMethod: { progressIncrement in
+            Task { @MainActor in
+              self.progress += progressIncrement
+            }
+          },
+          completion: nil
+        )
+
+        // Update UI on main thread
+        await MainActor.run {
+          self.isPresentingCongratsAlert = true
+          self.isLoading = false
+          self.progress = 0
+        }
+      } catch {
+        await MainActor.run {
+          self.errorText = "Import failed: \(error.localizedDescription)"
+          self.isPresentingErrorAlert = true
+          self.isLoading = false
+          self.progress = 0
+        }
+      }
+    }.value
   }
 }
